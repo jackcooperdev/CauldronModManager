@@ -8,7 +8,7 @@ const CF_CLASSES = require('../data/cfClasses.json')
 const MR_CLASSES = require('../data/mrClasses.json')
 const entryFileConversion = require('../data/entryFile.json');
 const { generate } = require('random-words')
-const { convertModrinthURLtoIDS } = require("../tools/formatConverter");
+const { convertModrinthURLtoIDS, getFileNameFromMrDownloadURL } = require("../tools/formatConverter");
 const { getBulkMods } = require("../tools/bulkModGetter");
 const { handleOverrides } = require("../tools/overrideHandler");
 const { getPackInfo, verifyModpackIntegrity, getPackIndex } = require("../libs/packTools");
@@ -81,7 +81,6 @@ async function importFromFolder(zipPath, outPath, nameOverride) {
         let payload = masterList.map(obj => obj[entryFileInfo.pId]);
 
         let bulkMods = await getBulkMods(entryFileInfo.key, payload);
-
         let foundMods = [];
         let missingMods = [];
 
@@ -90,10 +89,9 @@ async function importFromFolder(zipPath, outPath, nameOverride) {
             if (itemMetadata) {
                 // Item Found now Look for additional file Info.
                 let foundFile = itemMetadata[entryFileInfo.fKey.loc].find(obj => obj === item[entryFileInfo.fKey.id] || obj.id === item[entryFileInfo.fKey.id]);
-
                 if (entryFileInfo.key === 'mr') {
                     // Conv Found File to Hold Actually Useful Info to match cf format
-                    foundFile = { hashes: [{ value: item.hashes['sha1'], algo: 1 }], fileName: item.path.split("/")[1], };
+                    foundFile = { hashes: [{ value: item.hashes['sha1'], algo: 1 }], fileName: getFileNameFromMrDownloadURL(item.downloads[0]), };
                     itemMetadata['classId'] = item.path.split("/")[0];
                 }
 
@@ -497,9 +495,6 @@ async function addMods(packPath, mods) {
                     };
                     mrMods.push(newQItem)
                 };
-
-
-
                 let metItem = {
                     name: modData.title,
                     slug: modData.slug,

@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## [0.3.1] - 2026-12-15
+
+### Changed
+
+- Updated `axios` and `rimraf` dependencies
+
+### Fixed
+
+- Modrinth imports taking mod file names from the pack's `path` instead of the download URL
+
 ## [0.3.0] - 2026-10-20
 
 ### Added
@@ -94,7 +104,8 @@ Its releases are on the [packwiz_js repository](https://github.com/jackcooperdev
 | 1.0.3   | 2025-01-20 | Package renamed from `@jackcooper04/packwiz_js` to `@jackcooperdev/packwiz_js`. Code tidy up and logging fixes |
 | 1.0.0   | 2024-08-02 | Initial release (1.0.1 and 1.0.2 fixed dependencies and module loading)        |
 
-[unreleased]: https://github.com/jackcooperdev/CauldronModManager/compare/0.3.0...HEAD
+[unreleased]: https://github.com/jackcooperdev/CauldronModManager/compare/0.3.1...HEAD
+[0.3.1]: https://github.com/jackcooperdev/CauldronModManager/compare/0.3.0...0.3.1
 [0.3.0]: https://github.com/jackcooperdev/CauldronModManager/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/jackcooperdev/CauldronModManager/compare/0.1.2...0.2.0
 [0.1.2]: https://github.com/jackcooperdev/CauldronModManager/compare/0.1.1...0.1.2

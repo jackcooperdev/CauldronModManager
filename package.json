@@ -1,6 +1,6 @@
 {
   "name": "@jackcooperdev/cmm",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "type": "commonjs",
   "description": "MC Mod Manager for NodeJS (Used in Cauldron)",
   "main": "src/index.js",
@@ -19,11 +19,11 @@
   "author": "JackCooper",
   "license": "GPL-3.0-only",
   "dependencies": {
-    "axios": "^1.20.0",
+    "axios": "^1.22.0",
     "bluebird": "^3.7.2",
     "jszip": "^3.10.2",
     "nodejs-file-downloader": "^4.13.0",
     "random-words": "^2.0.1",
-    "rimraf": "^6.1.3"
+    "rimraf": "^6.1.5"
   }
 }

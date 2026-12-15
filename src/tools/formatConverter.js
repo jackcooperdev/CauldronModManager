@@ -10,4 +10,9 @@ function convertModrinthURLtoIDS(obj) {
     return obj;
 }
 
-module.exports = { convertModrinthURLtoIDS }
+function getFileNameFromMrDownloadURL(url) {
+  const path = new URL(url).pathname;          // ignores ?query and #hash
+  return decodeURIComponent(path.split('/').pop());
+}
+
+module.exports = { convertModrinthURLtoIDS, getFileNameFromMrDownloadURL }
