@@ -247,9 +247,9 @@ async function createPack(fileData, dir) {
     return new Promise(async (resolve, reject) => {
         const packPath = path.join(dir, fileData.name);
         // Check For Vanilla Loader and reject
-        if (fileData.loader === 'vanilla') {
-            return reject('invalid_loader')
-        };
+        /*  if (fileData.loader === 'vanilla') {
+             return reject('invalid_loader')
+         }; */
 
         // Temp
         if (fs.existsSync(packPath)) {
@@ -265,24 +265,26 @@ async function createPack(fileData, dir) {
         fs.writeFileSync(path.join(packPath, 'index.json'), jsonContent);
 
         // Convert Release and Snapshot MVersion to real version no
-        if (fileData.minecraftVersion=== 'release' || fileData.minecraftVersion === 'snapshot') {
+        if (fileData.minecraftVersion === 'release' || fileData.minecraftVersion === 'snapshot') {
             let vManifest = await getCData(`version_manifest.json`);
             fileData.minecraftVersion = vManifest.latest[fileData.minecraftVersion];
         }
 
         // Get Loader Version
         let curLoadVersion = fileData.loaderVersion;
+        if (fileData.loader !== 'vanilla') {
+            if (!curLoadVersion || ['default', 'latest', 'release'].includes(curLoadVersion)) {
+                let resData = await getCData(`loaders/${fileData.loader}/version_manifest.json`);
+                let verManifest = resData.versions.find(obj => obj.id === fileData.minecraftVersion);
+                //console.log(resData.versions)
+                if (!verManifest) {
+                    return reject('version not valid');
+                };
+                curLoadVersion = verManifest.loaderVersion;
 
-        if (!curLoadVersion ||['default', 'latest', 'release'].includes(curLoadVersion)) {
-            let resData = await getCData(`loaders/${fileData.loader}/version_manifest.json`);
-            let verManifest = resData.versions.find(obj => obj.id === fileData.minecraftVersion);
-            //console.log(resData.versions)
-            if (!verManifest) {
-                return reject('version not valid');
-            };
-            curLoadVersion = verManifest.loaderVersion;
-
+            }
         }
+
 
 
         // Create Pack
@@ -402,7 +404,7 @@ async function addMods(packPath, mods) {
         let allMods = [];
 
         for (let mod of cfMods) {
-            let grabData = await getCfData(`mods/search?gameId=432&slug=${mod.slug}&classId=6`);
+            let grabData = await getCfData(`mods/search?gameId=432&slug=${mod.slug}`);
             let modData = grabData.data[0];
             if (modData) {
                 let latestFiles = modData.latestFilesIndexes;
@@ -471,12 +473,16 @@ async function addMods(packPath, mods) {
 
             if (modData) {
                 let modHasValidVersion = (modData.game_versions.includes(pack.versions.minecraft) && modData.loaders.includes(pack.versions.loader.type));
-
-                if (!modHasValidVersion) {
+                if (!modHasValidVersion && (modData.loaders.length !== 1)) {
                     return reject('mod has no valid version for this mc version / loader');
                 };
 
-                let fileData = await getMrData(`project/${mod.slug}/version?loaders=${JSON.stringify([pack.versions.loader.type])}&game_versions=${JSON.stringify([pack.versions.minecraft])}`);
+                let actualLoader = pack.versions.loader.type;
+
+                if (modData.loaders.length === 1 && modData.loaders[0] === 'minecraft') {
+                    actualLoader = 'minecraft';
+                }
+                let fileData = await getMrData(`project/${mod.slug}/version?loaders=${JSON.stringify([actualLoader])}&game_versions=${JSON.stringify([pack.versions.minecraft])}`);
 
 
                 if (fileData.length === 0) {

@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## [0.4.0] - 2026-12-16
+
+### Changed
+
+- **Breaking:** `createPack` no longer rejects `vanilla` with `invalid_loader`. The loader version lookup is skipped
+  for vanilla packs
+- CurseForge searches no longer restrict results to the mods class, so projects of other classes (e.g. resource
+  packs) can now be matched by slug
+
+### Fixed
+
+- Modrinth mods that only support the `minecraft` loader are no longer rejected for the pack's loader, and are
+  looked up with the `minecraft` loader
+
 ## [0.3.1] - 2026-12-15
 
 ### Changed
@@ -104,7 +118,8 @@ Its releases are on the [packwiz_js repository](https://github.com/jackcooperdev
 | 1.0.3   | 2025-01-20 | Package renamed from `@jackcooper04/packwiz_js` to `@jackcooperdev/packwiz_js`. Code tidy up and logging fixes |
 | 1.0.0   | 2024-08-02 | Initial release (1.0.1 and 1.0.2 fixed dependencies and module loading)        |
 
-[unreleased]: https://github.com/jackcooperdev/CauldronModManager/compare/0.3.1...HEAD
+[unreleased]: https://github.com/jackcooperdev/CauldronModManager/compare/0.4.0...HEAD
+[0.4.0]: https://github.com/jackcooperdev/CauldronModManager/compare/0.3.1...0.4.0
 [0.3.1]: https://github.com/jackcooperdev/CauldronModManager/compare/0.3.0...0.3.1
 [0.3.0]: https://github.com/jackcooperdev/CauldronModManager/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/jackcooperdev/CauldronModManager/compare/0.1.2...0.2.0

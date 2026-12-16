@@ -1,6 +1,6 @@
 {
   "name": "@jackcooperdev/cmm",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "type": "commonjs",
   "description": "MC Mod Manager for NodeJS (Used in Cauldron)",
   "main": "src/index.js",
