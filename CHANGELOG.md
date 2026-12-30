@@ -8,6 +8,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## [0.5.0] - 2026-12-30
+
+### Added
+
+- `addMods` accepts a `version` on each mod entry to pin a file: a CurseForge file ID or a Modrinth version ID.
+  Defaults to `latest`
+- `addMods` accepts a `type` on CurseForge mod entries to search a class other than mods, e.g. `resourcepack` or
+  `shader`. Defaults to `mod`
+- Required dependencies inherit the `type` of the mod that requires them
+
+### Changed
+
+- **Breaking:** `createPack` no longer deletes an existing pack folder. It rejects with
+  `Modpack Already Exists with that name`
+- CurseForge searches use the class from `type`, defaulting to mods (0.4.0 searched every class)
+- The CurseForge file rejection is now `File not found for selected version` (was `mod file not found`)
+
 ## [0.4.0] - 2026-12-16
 
 ### Changed
@@ -118,7 +135,8 @@ Its releases are on the [packwiz_js repository](https://github.com/jackcooperdev
 | 1.0.3   | 2025-01-20 | Package renamed from `@jackcooper04/packwiz_js` to `@jackcooperdev/packwiz_js`. Code tidy up and logging fixes |
 | 1.0.0   | 2024-08-02 | Initial release (1.0.1 and 1.0.2 fixed dependencies and module loading)        |
 
-[unreleased]: https://github.com/jackcooperdev/CauldronModManager/compare/0.4.0...HEAD
+[unreleased]: https://github.com/jackcooperdev/CauldronModManager/compare/0.5.0...HEAD
+[0.5.0]: https://github.com/jackcooperdev/CauldronModManager/compare/0.4.0...0.5.0
 [0.4.0]: https://github.com/jackcooperdev/CauldronModManager/compare/0.3.1...0.4.0
 [0.3.1]: https://github.com/jackcooperdev/CauldronModManager/compare/0.3.0...0.3.1
 [0.3.0]: https://github.com/jackcooperdev/CauldronModManager/compare/0.2.0...0.3.0

@@ -405,10 +405,7 @@ async function addMods(packPath, mods) {
         let allMods = [];
 
         for (let mod of cfMods) {
-            if (!mod.type) {
-                mod.type === 'mod';
-            }
-            let modInfo = CF_CLASSES.find(obj => obj.installSlug === mod.type)
+            let modInfo = CF_CLASSES.find(obj => obj.installSlug === (mod.type || 'mod'))
             let grabData = await getCfData(`mods/search?gameId=432&slug=${mod.slug}&classId=${modInfo.id}`);
             let modData = grabData.data[0];
 

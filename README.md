@@ -1,7 +1,7 @@
 # Cauldron Mod Manager
 
 > This Documentation is correct for
-> version [0.4.0](https://github.com/jackcooperdev/CauldronModManager/releases/tag/0.4.0) of CauldronModManager
+> version [0.5.0](https://github.com/jackcooperdev/CauldronModManager/releases/tag/0.5.0) of CauldronModManager
 
 ## What does this do?
 
