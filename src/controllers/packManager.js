@@ -405,6 +405,9 @@ async function addMods(packPath, mods) {
         let allMods = [];
 
         for (let mod of cfMods) {
+            if (!mod.type) {
+                mod.type === 'mod';
+            }
             let modInfo = CF_CLASSES.find(obj => obj.installSlug === mod.type)
             let grabData = await getCfData(`mods/search?gameId=432&slug=${mod.slug}&classId=${modInfo.id}`);
             let modData = grabData.data[0];
@@ -422,7 +425,7 @@ async function addMods(packPath, mods) {
                         return reject('mod not found ' + mod.slug)
                     }
                 };
-                if (mod.version !== 'latest') {
+                if (mod.version && mod.version !== 'latest') {
                     foundModForVersion.fileId = mod.version;
                 }
                 let modDataExistsinLatest = modData.latestFiles.find(obj => obj.id === foundModForVersion.fileId);
