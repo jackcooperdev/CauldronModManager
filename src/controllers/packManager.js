@@ -253,7 +253,8 @@ async function createPack(fileData, dir) {
 
         // Temp
         if (fs.existsSync(packPath)) {
-            rimrafSync(packPath);
+            //rimrafSync(packPath);
+            return reject('Modpack Already Exists with that name');
         };
 
         fs.mkdirSync(packPath, { recursive: true });
@@ -404,16 +405,16 @@ async function addMods(packPath, mods) {
         let allMods = [];
 
         for (let mod of cfMods) {
-            let grabData = await getCfData(`mods/search?gameId=432&slug=${mod.slug}`);
+            let modInfo = CF_CLASSES.find(obj => obj.installSlug === mod.type)
+            let grabData = await getCfData(`mods/search?gameId=432&slug=${mod.slug}&classId=${modInfo.id}`);
             let modData = grabData.data[0];
+
             if (modData) {
                 let latestFiles = modData.latestFilesIndexes;
+   
                 let foundModForVersion = latestFiles.find(obj => obj.gameVersion === pack.versions.minecraft && obj.modLoader === loaderMap[pack.versions.loader.type])
-
                 if (!foundModForVersion) {
-
                     let indexKeys = Object.keys(latestFiles[0]);
-
                     // Edge Case: Mod Does not include a loader but is a dependa so it can be assumed that the mod is compatible with the current mod.
                     if (!indexKeys.includes('modLoader') && mod.isDependa) {
                         foundModForVersion = latestFiles.find(obj => obj.gameVersion === pack.versions.minecraft);
@@ -421,12 +422,15 @@ async function addMods(packPath, mods) {
                         return reject('mod not found ' + mod.slug)
                     }
                 };
+                if (mod.version !== 'latest') {
+                    foundModForVersion.fileId = mod.version;
+                }
                 let modDataExistsinLatest = modData.latestFiles.find(obj => obj.id === foundModForVersion.fileId);
-                let modInfo = modDataExistsinLatest
+                let modInfo = modDataExistsinLatest;
                 if (!modInfo) {
                     let fileData = await getCfData(`mods/${modData.id}/files/${foundModForVersion.fileId}`);
                     if (!fileData.data) {
-                        return reject('mod file not found')
+                        return reject('File not found for selected version')
                     };
                     modInfo = fileData.data
                 };
@@ -437,10 +441,11 @@ async function addMods(packPath, mods) {
                 if (grabDependencys.length !== 0) {
 
                     let toAdd = await getCfData('mods', { modIds: grabDependencys, filterPcOnly: true }, 'post');
-                    for (let mod of toAdd.data) {
+                    for (let depMod of toAdd.data) {
                         let newQItem = {
                             source: 'cf',
-                            slug: mod.slug,
+                            slug: depMod.slug,
+                            type: mod.type,
                             isDependa: true
                         };
                         cfMods.push(newQItem)
@@ -473,6 +478,7 @@ async function addMods(packPath, mods) {
 
             if (modData) {
                 let modHasValidVersion = (modData.game_versions.includes(pack.versions.minecraft) && modData.loaders.includes(pack.versions.loader.type));
+
                 if (!modHasValidVersion && (modData.loaders.length !== 1)) {
                     return reject('mod has no valid version for this mc version / loader');
                 };
@@ -483,13 +489,22 @@ async function addMods(packPath, mods) {
                     actualLoader = 'minecraft';
                 }
                 let fileData = await getMrData(`project/${mod.slug}/version?loaders=${JSON.stringify([actualLoader])}&game_versions=${JSON.stringify([pack.versions.minecraft])}`);
-
-
+    
                 if (fileData.length === 0) {
                     return reject('mod has no valid version for this mc version / loader');
                 };
 
-                let latestValidVersion = fileData[0];
+                let usedVersion;
+
+                if (mod.version !== 'latest') {
+                    usedVersion = fileData.find(obj => obj.id === mod.version);
+                };
+                if (!usedVersion) {
+                    usedVersion = fileData[0]
+                }
+
+
+                let latestValidVersion = usedVersion;
 
 
                 let grabDependencys = latestValidVersion.dependencies.filter(obj => obj.dependency_type === 'required');

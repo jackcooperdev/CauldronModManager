@@ -36,6 +36,7 @@ async function getCfData(url, payload, method = 'get') {
         let response = await axios(config);
         return response.data;
     } catch (e) {
+        
         return false;
     }
 }
