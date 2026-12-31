@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## [0.5.1] - 2026-12-31
+
+### Fixed
+
+- Importing a Modrinth modpack (`.mrpack`) that contains shader packs no longer fails
+
 ## [0.5.0] - 2026-12-30
 
 ### Added
@@ -135,7 +141,8 @@ Its releases are on the [packwiz_js repository](https://github.com/jackcooperdev
 | 1.0.3   | 2025-01-20 | Package renamed from `@jackcooper04/packwiz_js` to `@jackcooperdev/packwiz_js`. Code tidy up and logging fixes |
 | 1.0.0   | 2024-08-02 | Initial release (1.0.1 and 1.0.2 fixed dependencies and module loading)        |
 
-[unreleased]: https://github.com/jackcooperdev/CauldronModManager/compare/0.5.0...HEAD
+[unreleased]: https://github.com/jackcooperdev/CauldronModManager/compare/0.5.1...HEAD
+[0.5.1]: https://github.com/jackcooperdev/CauldronModManager/compare/0.5.0...0.5.1
 [0.5.0]: https://github.com/jackcooperdev/CauldronModManager/compare/0.4.0...0.5.0
 [0.4.0]: https://github.com/jackcooperdev/CauldronModManager/compare/0.3.1...0.4.0
 [0.3.1]: https://github.com/jackcooperdev/CauldronModManager/compare/0.3.0...0.3.1

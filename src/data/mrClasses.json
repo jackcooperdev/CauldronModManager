@@ -2,6 +2,7 @@
     "mod":"mods",
     "resourcepack":"resourcepacks",
     "shader":"shaderpacks",
+    "shaderpacks":"shaderpacks",
     "resourcepacks":"resourcepacks",
     "mods":"mods"
 }
