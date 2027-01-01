@@ -11,7 +11,7 @@ const { generate } = require('random-words')
 const { convertModrinthURLtoIDS, getFileNameFromMrDownloadURL } = require("../tools/formatConverter");
 const { getBulkMods } = require("../tools/bulkModGetter");
 const { handleOverrides } = require("../tools/overrideHandler");
-const { getPackInfo, verifyModpackIntegrity, getPackIndex } = require("../libs/packTools");
+const { getPackInfo, verifyModpackIntegrity, getPackIndex, getAllPackData } = require("../libs/packTools");
 
 
 
@@ -41,17 +41,14 @@ async function importFromFolder(zipPath, outPath, nameOverride) {
             let packInfo = await getPackInfo(MODPACK_PATH)
             if (packInfo.sourceHash === zipHash) {
                 console.log(`Pack has already been imported (${zipHash})`);
-                return resolve(packInfo)
+                 await rimraf(MODPACK_PATH)
+                //return resolve(packInfo)
             } else {
                 await rimraf(MODPACK_PATH)
             }
         }
 
         fs.mkdirSync(MODPACK_PATH, { recursive: true })
-
-
-
-
 
         const zip = await JSZip.loadAsync(zipBuffer);
 
@@ -201,7 +198,6 @@ async function importFromFolder(zipPath, outPath, nameOverride) {
         let v;
         let lv;
         let l;
-
         if (entryFileInfo.key === 'cf') {
             v = manifestFile.minecraft.version;
             l = manifestFile.minecraft.modLoaders[0].id.split("-")[0];
@@ -210,7 +206,7 @@ async function importFromFolder(zipPath, outPath, nameOverride) {
             let depObjs = Object.keys(manifestFile.dependencies);
             let nonMcDep = depObjs.find(obj => obj !== 'minecraft');
             v = manifestFile.dependencies['minecraft'];
-            l = nonMcDep;
+            l = nonMcDep.replace('-loader','');
             lv = manifestFile.dependencies[nonMcDep]
         }
 
@@ -253,8 +249,8 @@ async function createPack(fileData, dir) {
 
         // Temp
         if (fs.existsSync(packPath)) {
-            //rimrafSync(packPath);
-            return reject('Modpack Already Exists with that name');
+            rimrafSync(packPath);
+            //return reject('Modpack Already Exists with that name');
         };
 
         fs.mkdirSync(packPath, { recursive: true });
@@ -405,6 +401,7 @@ async function addMods(packPath, mods) {
         let allMods = [];
 
         for (let mod of cfMods) {
+            let isPinned = false;
             let modInfo = CF_CLASSES.find(obj => obj.installSlug === (mod.type || 'mod'))
             let grabData = await getCfData(`mods/search?gameId=432&slug=${mod.slug}&classId=${modInfo.id}`);
             let modData = grabData.data[0];
@@ -424,6 +421,7 @@ async function addMods(packPath, mods) {
                 };
                 if (mod.version && mod.version !== 'latest') {
                     foundModForVersion.fileId = mod.version;
+                    isPinned = true;
                 }
                 let modDataExistsinLatest = modData.latestFiles.find(obj => obj.id === foundModForVersion.fileId);
                 let modInfo = modDataExistsinLatest;
@@ -452,10 +450,13 @@ async function addMods(packPath, mods) {
                     }
                 }
 
-
+                if (mod.isDependa) {
+                    isPinned = true;
+                }
                 let metItem = {
                     name: modData.name,
                     slug: modData.slug,
+                    isPinned,
                     filename: modInfo.fileName,
                     side: 'both',
                     download: {
@@ -588,4 +589,4 @@ async function addMods(packPath, mods) {
 
 
 
-module.exports = { importFromFolder, createPack, addMods, removeMods, getPackInfo, getPackIndex }
+module.exports = { importFromFolder, createPack, addMods, removeMods, getPackInfo, getPackIndex, getAllPackData }

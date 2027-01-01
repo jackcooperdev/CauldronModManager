@@ -7,7 +7,38 @@ async function getPackInfo(dir) {
     return new Promise((resolve, reject) => {
         try {
             const packFile = JSON.parse(fs.readFileSync(path.join(dir, "pack.json")).toString());
+          
             resolve(packFile);
+        } catch (err) {
+            resolve(false);
+        }
+    });
+}
+
+async function getAllPackData(dir) {
+    return new Promise((resolve, reject) => {
+        try {
+            const packFile = JSON.parse(fs.readFileSync(path.join(dir, "pack.json")).toString());
+        
+
+            // Get Index File (Only Mods or equivlent)
+
+            let indexFile = JSON.parse(fs.readFileSync(path.join(dir, "index.json")).toString()).filter(obj => obj.metafile);
+            let metaList = [];
+            for (let meta of indexFile) {
+                let metaLoc = path.join(dir,meta.file);
+                let {name, filename, fileId,download, slug} = JSON.parse(fs.readFileSync(path.join(metaLoc)).toString());
+                let metaObj = {
+                    name,filename,version:fileId,source:download.mode.replace('metadata:',''),slug
+                }
+                metaList.push(metaObj);
+            }
+                let fullItem = {
+                ...packFile,
+                modList:metaList
+            };
+            
+            resolve(fullItem);
         } catch (err) {
             resolve(false);
         }
@@ -69,4 +100,4 @@ async function getPackIndex(dir) {
     });
 }
 
-module.exports = { getPackIndex, getPackInfo, verifyModpackIntegrity }
+module.exports = { getPackIndex, getPackInfo, verifyModpackIntegrity, getAllPackData}

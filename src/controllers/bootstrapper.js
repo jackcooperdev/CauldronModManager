@@ -31,7 +31,7 @@ async function installMods(packPath, destPath) {
             path.join('mods', packData.versions.minecraft)
         ];
 
-        const manualRemoval = new Set(['modpack.cmm', 'plain.json']);
+        const manualRemoval = new Set(['modpack.cmm']);
 
         const entries = fs.readdirSync(destPath, { recursive: true, withFileTypes: true });
 
@@ -135,8 +135,6 @@ async function installMods(packPath, destPath) {
             index
         }
         fs.writeFileSync(path.join(destPath, 'modpack.cmm'), btoa(JSON.stringify(finalToWrite, null, 2)))
-        fs.writeFileSync(path.join(destPath, 'plain.json'), JSON.stringify(finalToWrite, null, 2))
-
         resolve(true)
     })
 }
